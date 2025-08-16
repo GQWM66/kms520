@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>科目三灯光考试模拟系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0c1a2d, #1e3a5f, #0c1a2d);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(15, 25, 45, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(52, 152, 219, 0.3);
+        }
+        
+        header {
+            background: linear-gradient(90deg, #1a3a5a, #2c4e7a);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .logo-icon {
+            font-size: 2.8rem;
+            color: #3498db;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(52, 152, 219, 0.7);
+            background: linear-gradient(to right, #4da7ff, #2ecc71);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+            color: #a0d1ff;
+        }
+        
+        .exam-info {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            background: rgba(20, 35, 60, 0.7);
+            border-bottom: 1px solid rgba(52, 152, 219, 0.2);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .exam-stat {
+            text-align: center;
+            min-width: 120px;
+            padding: 10px;
+            background: rgba(30, 50, 80, 0.6);
+            border-radius: 10px;
+        }
+        
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #f1c40f;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            color: #8fb3d9;
+        }
+        
+        .content-area {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .simulation-container {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .car-display {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(20, 35, 60, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid rgba(52, 152, 219, 0.3);
+        }
+        
+        .car-title {
+            color: #ecf0f1;
+            text-align: center;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #3498db;
+            width: 100%;
+        }
+        
+        .car-outline {
+            width: 100%;
+            height: 200px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 200"><path d="M50,150 L100,100 L400,100 L450,150 Z" fill="%232a3f5f" stroke="%233498db" stroke-width="3" stroke-dasharray="5,3"/><circle cx="120" cy="150" r="25" fill="%231e2e4a" stroke="%233498db" stroke-width="2"/><circle cx="380" cy="150" r="25" fill="%231e2e4a" stroke="%233498db" stroke-width="2"/></svg>') center no-repeat;
+            position: relative;
+            margin-bottom: 30px;
+        }
+        
+        .light-display {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+        
+        .front-light {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #444;
+            top: 85px;
+            transition: all 0.3s;
+        }
+        
+        .front-light.left {
+            left: 80px;
+        }
+        
+        .front-light.right {
+            left: 400px;
+        }
+        
+        .front-light.active {
+            background: #f1c40f;
+            box-shadow: 0 0 20px #f1c40f;
+        }
+        
+        .front-light.high-beam {
+            background: #ffffff;
+            box-shadow: 0 0 30px #ffffff;
+        }
+        
+        .rear-light {
+            position: absolute;
+            width: 15px;
+            height: 30px;
+            background: #444;
+            top: 125px;
+            transition: all 0.3s;
+        }
+        
+        .rear-light.left {
+            left: 50px;
+            border-radius: 10px 0 0 10px;
+        }
+        
+        .rear-light.right {
+            left: 435px;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        .rear-light.active {
+            background: #ff4757;
+            box-shadow: 0 0 20px #ff4757;
+        }
+        
+        .hazard-light {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #444;
+            top: 60px;
+            transition: all 0.3s;
+        }
+        
+        .hazard-light.left {
+            left: 70px;
+        }
+        
+        .hazard-light.right {
+            left: 420px;
+        }
+        
+        .hazard-light.active {
+            background: #ff9f43;
+            box-shadow: 0 0 15px #ff9f43;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        .control-panel {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(20, 35, 60, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            border: 1px solid rgba(52, 152, 219, 0.3);
+        }
+        
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        
+        .control-btn {
+            padding: 15px 10px;
+            background: rgba(40, 65, 110, 0.8);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid #3a506b;
+        }
+        
+        .control-btn:hover {
+            background: rgba(52, 152, 219, 0.5);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .control-btn.active {
+            background: rgba(52, 152, 219, 0.8);
+            border-color: #1a5276;
+            box-shadow: 0 0 15px rgba(52, 152, 219, 0.7);
+        }
+        
+        .control-icon {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: #4da7ff;
+        }
+        
+        .voice-panel {
+            background: rgba(20, 35, 60, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(52, 152, 219, 0.3);
+        }
+        
+        .voice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .current-action {
+            font-size: 1.6rem;
+            color: #ecf0f1;
+            font-weight: 600;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .action-icon {
+            color: #3498db;
+            font-size: 1.8rem;
+        }
+        
+        .timer {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #f1c40f;
+            background: rgba(241, 196, 15, 0.1);
+            padding: 10px 20px;
+            border-radius: 10px;
+            min-width: 120px;
+            text-align: center;
+        }
+        
+        .voice-control {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .exam-btn {
+            padding: 15px 30px;
+            background: linear-gradient(90deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+        }
+        
+        .exam-btn:hover {
+            background: linear-gradient(90deg, #2980b9, #1a5276);
+            transform: translateY(-3px);
+        }
+        
+        .exam-btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .progress-container {
+            margin-top: 25px;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background: rgba(52, 152, 219, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            width: 0%;
+            transition: width 0.5s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            font-weight: 600;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+            font-size: 0.9rem;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: rgba(10, 20, 40, 0.8);
+            color: #8fb3d9;
+            font-size: 0.95rem;
+            border-top: 1px solid rgba(52, 152, 219, 0.2);
+        }
+        
+        .tip {
+            background: rgba(231, 76, 60, 0.15);
+            border-left: 4px solid #e74c3c;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 0 8px 8px 0;
+            text-align: left;
+        }
+        
+        @media (max-width: 768px) {
+            .simulation-container {
+                flex-direction: column;
+            }
+            
+            .controls-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .current-action {
+                font-size: 1.3rem;
+            }
+            
+            .timer {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-car logo-icon"></i>
+                <h1>科目三灯光考试模拟系统</h1>
+            </div>
+            <p class="subtitle">真实模拟夜间行驶灯光操作考试，请根据语音提示在5秒内完成操作</p>
+        </header>
+        
+        <div class="exam-info">
+            <div class="exam-stat">
+                <div class="stat-value" id="scoreValue">0</div>
+                <div class="stat-label">当前得分</div>
+            </div>
+            <div class="exam-stat">
+                <div class="stat-value" id="completedValue">0</div>
+                <div class="stat-label">已完成</div>
+            </div>
+            <div class="exam-stat">
+                <div class="stat-value" id="errorsValue">0</div>
+                <div class="stat-label">错误次数</div>
+            </div>
+            <div class="exam-stat">
+                <div class="stat-value" id="playCount">3</div>
+                <div class="stat-label">每题播报次数</div>
+            </div>
+        </div>
+        
+        <div class="content-area">
+            <div class="simulation-container">
+                <div class="car-display">
+                    <div class="car-title">
+                        <h2><i class="fas fa-car"></i> 车辆灯光状态</h2>
+                    </div>
+                    
+                    <div class="car-outline">
+                        <div class="light-display">
+                            <!-- 前灯 -->
+                            <div class="front-light left" id="frontLeft"></div>
+                            <div class="front-light right" id="frontRight"></div>
+                            
+                            <!-- 尾灯 -->
+                            <div class="rear-light left" id="rearLeft"></div>
+                            <div class="rear-light right" id="rearRight"></div>
+                            
+                            <!-- 危险灯 -->
+                            <div class="hazard-light left" id="hazardLeft"></div>
+                            <div class="hazard-light right" id="hazardRight"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="tip">
+                        <i class="fas fa-exclamation-circle"></i> 注意：请勿在语音播报结束前操作，否则视为抢答扣分！
+                    </div>
+                </div>
+                
+                <div class="control-panel">
+                    <div class="car-title">
+                        <h2><i class="fas fa-cogs"></i> 灯光控制面板</h2>
+                    </div>
+                    
+                    <div class="controls-grid">
+                        <div class="control-btn" id="lowBeam">
+                            <i class="fas fa-lightbulb control-icon"></i>
+                            <span>近光灯</span>
+                        </div>
+                        <div class="control-btn" id="highBeam">
+                            <i class="fas fa-sun control-icon"></i>
+                            <span>远光灯</span>
+                        </div>
+                        <div class="control-btn" id="fogLights">
+                            <i class="fas fa-cloud control-icon"></i>
+                            <span>雾灯</span>
+                        </div>
+                        <div class="control-btn" id="parkingLights">
+                            <i class="fas fa-lightbulb control-icon"></i>
+                            <span>示宽灯</span>
+                        </div>
+                        <div class="control-btn" id="hazardLights">
+                            <i class="fas fa-exclamation-triangle control-icon"></i>
+                            <span>双闪灯</span>
+                        </div>
+                        <div class="control-btn" id="resetLights">
+                            <i class="fas fa-power-off control-icon"></i>
+                            <span>关闭所有</span>
+                        </div>
+                    </div>
+                    
+                    <div class="tip">
+                        <i class="fas fa-info-circle"></i> 提示：通过急弯、坡路等需要交替使用远近光灯（快速切换远/近光灯）
+                    </div>
+                </div>
+            </div>
+            
+            <div class="voice-panel">
+                <div class="voice-header">
+                    <div class="current-action">
+                        <i class="fas fa-bullhorn action-icon"></i>
+                        <span id="actionText">请点击"开始考试"按钮</span>
+                    </div>
+                    <div class="timer" id="timer">05:00</div>
+                </div>
+                
+                <div class="voice-control">
+                    <button class="exam-btn" id="startExam">
+                        <i class="fas fa-play"></i> 开始考试
+                    </button>
+                    <button class="exam-btn" id="resetExam">
+                        <i class="fas fa-redo"></i> 重新开始
+                    </button>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress" id="progressBar">0% 已完成</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2025 机动车驾驶技能考试模拟系统 | 科目三灯光专项训练 | 考试合格标准：90分</p>
+            <p>注意：不同地区考试内容可能有细微差异，请以当地考试要求为准</p>
+        </footer>
+    </div>
+
+    <script>
+        // 初始化考试数据
+        let examData = {
+            score: 0,
+            completed: 0,
+            errors: 0,
+            totalQuestions: 10,
+            timeLeft: 300, // 5分钟
+            isExamActive: false,
+            currentQuestion: -1,
+            playCount: 3, // 每题播报次数
+            playTimes: 0,
+            currentTimeout: null
+        };
+        
+        // 灯光指令列表（根据要求更新）
+        const instructions = [
+            "下面将进行模拟夜间行驶场景灯光使用的考试，请按语音指令在5秒内做出相应的灯光操作：",
+            "夜间在没有路灯、照明不良条件下行驶",
+            "夜间在照明良好的道路上行驶",
+            "夜间同方向近距离跟车行驶",
+            "夜间与机动车会车",
+            "夜间通过窄路、窄桥与非机动车会车",
+            "夜间通过有交通信号灯控制的路口",
+            "夜间通过没有交通信号灯控制的路口",
+            "夜间通过急弯、坡路、拱桥、人行横道",
+            "夜间路边临时停车",
+            "雾天行驶",
+            "模拟夜间灯光使用考试结束，请关闭所有灯光"
+        ];
+        
+        // 正确答案
+        const correctAnswers = [
+            null, // 第一条是提示，不计分
+            "highBeam", // 照明不良道路 - 远光灯
+            "lowBeam", // 照明良好道路 - 近光灯
+            "lowBeam", // 跟车行驶 - 近光灯
+            "lowBeam", // 会车 - 近光灯
+            "lowBeam", // 窄路窄桥会车 - 近光灯
+            "lowBeam", // 路口转弯 - 近光灯
+            "alternateLights", // 无信号灯路口 - 远近光交替
+            "alternateLights", // 急弯坡道 - 远近光交替
+            "parkingLights+hazardLights", // 临时停车 - 示廓灯+双闪
+            "lowBeam+fogLights+hazardLights", // 雾天行驶 - 近光+雾灯+双闪
+            "resetLights" // 关闭所有灯光
+        ];
+        
+        // 灯光状态
+        let lightsState = {
+            lowBeam: false,
+            highBeam: false,
+            fogLights: false,
+            parkingLights: false,
+            hazardLights: false
+        };
+        
+        // DOM元素
+        const actionText = document.getElementById('actionText');
+        const timer = document.getElementById('timer');
+        const scoreValue = document.getElementById('scoreValue');
+        const completedValue = document.getElementById('completedValue');
+        const errorsValue = document.getElementById('errorsValue');
+        const playCount = document.getElementById('playCount');
+        const progressBar = document.getElementById('progressBar');
+        
+        // 灯光控制按钮
+        const controlButtons = {
+            lowBeam: document.getElementById('lowBeam'),
+            highBeam: document.getElementById('highBeam'),
+            fogLights: document.getElementById('fogLights'),
+            parkingLights: document.getElementById('parkingLights'),
+            hazardLights: document.getElementById('hazardLights'),
+            resetLights: document.getElementById('resetLights')
+        };
+        
+        // 灯光显示元素
+        const lightDisplays = {
+            frontLeft: document.getElementById('frontLeft'),
+            frontRight: document.getElementById('frontRight'),
+            rearLeft: document.getElementById('rearLeft'),
+            rearRight: document.getElementById('rearRight'),
+            hazardLeft: document.getElementById('hazardLeft'),
+            hazardRight: document.getElementById('hazardRight')
+        };
+        
+        // 灯光控制逻辑
+        for (const [control, element] of Object.entries(controlButtons)) {
+            element.addEventListener('click', () => {
+                if (!examData.isExamActive) return;
+                
+                // 特殊处理重置按钮
+                if (control === 'resetLights') {
+                    for (const light in lightsState) {
+                        lightsState[light] = false;
+                    }
+                } else {
+                    // 普通灯光切换
+                    lightsState[control] = !lightsState[control];
+                    
+                    // 近光灯和远光灯互斥
+                    if (control === 'lowBeam' && lightsState.lowBeam) {
+                        lightsState.highBeam = false;
+                    } else if (control === 'highBeam' && lightsState.highBeam) {
+                        lightsState.lowBeam = false;
+                    }
+                }
+                
+                // 更新UI状态
+                updateLightsUI();
+                
+                // 检查答案
+                if (examData.currentQuestion > 0) {
+                    checkAnswer();
+                }
+            });
+        }
+        
+        // 更新灯光显示
+        function updateLightsUI() {
+            // 前灯
+            if (lightsState.lowBeam || lightsState.highBeam || lightsState.parkingLights) {
+                lightDisplays.frontLeft.classList.add('active');
+                lightDisplays.frontRight.classList.add('active');
+                
+                if (lightsState.highBeam) {
+                    lightDisplays.frontLeft.classList.add('high-beam');
+                    lightDisplays.frontRight.classList.add('high-beam');
+                } else {
+                    lightDisplays.frontLeft.classList.remove('high-beam');
+                    lightDisplays.frontRight.classList.remove('high-beam');
+                }
+            } else {
+                lightDisplays.frontLeft.classList.remove('active', 'high-beam');
+                lightDisplays.frontRight.classList.remove('active', 'high-beam');
+            }
+            
+            // 尾灯
+            if (lightsState.lowBeam || lightsState.highBeam || lightsState.fogLights || lightsState.parkingLights) {
+                lightDisplays.rearLeft.classList.add('active');
+                lightDisplays.rearRight.classList.add('active');
+            } else {
+                lightDisplays.rearLeft.classList.remove('active');
+                lightDisplays.rearRight.classList.remove('active');
+            }
+            
+            // 双闪灯
+            if (lightsState.hazardLights) {
+                lightDisplays.hazardLeft.classList.add('active');
+                lightDisplays.hazardRight.classList.add('active');
+            } else {
+                lightDisplays.hazardLeft.classList.remove('active');
+                lightDisplays.hazardRight.classList.remove('active');
+            }
+        }
+        
+        // 考试控制
+        document.getElementById('startExam').addEventListener('click', startExam);
+        document.getElementById('resetExam').addEventListener('click', resetExam);
+        
+        // 开始考试
+        function startExam() {
+            resetExam();
+            examData.isExamActive = true;
+            examData.currentQuestion = 0;
+            nextQuestion();
+            
+            // 开始计时
+            const examTimer = setInterval(() => {
+                if (!examData.isExamActive) {
+                    clearInterval(examTimer);
+                    return;
+                }
+                
+                examData.timeLeft--;
+                updateTimerDisplay();
+                
+                if (examData.timeLeft <= 0) {
+                    clearInterval(examTimer);
+                    endExam();
+                }
+            }, 1000);
+        }
+        
+        // 下一题
+        function nextQuestion() {
+            if (!examData.isExamActive) return;
+            
+            examData.currentQuestion++;
+            examData.playTimes = 0;
+            
+            if (examData.currentQuestion >= instructions.length) {
+                endExam();
+                return;
+            }
+            
+            // 重置灯光状态（除了需要保持的灯光）
+            if (examData.currentQuestion !== 9 && examData.currentQuestion !== 10) {
+                for (const light in lightsState) {
+                    lightsState[light] = false;
+                }
+                updateLightsUI();
+            }
+            
+            actionText.textContent = instructions[examData.currentQuestion];
+            playInstruction();
+            
+            // 更新进度
+            updateProgress();
+        }
+        
+        // 播放指令
+        function playInstruction() {
+            if (!examData.isExamActive) return;
+            
+            speakInstruction(instructions[examData.currentQuestion]);
+            examData.playTimes++;
+            
+            // 设置下一次播放
+            if (examData.playTimes < examData.playCount) {
+                examData.currentTimeout = setTimeout(playInstruction, 3000);
+            } else {
+                // 播放完成后5秒自动下一题
+                examData.currentTimeout = setTimeout(nextQuestion, 5000);
+            }
+        }
+        
+        // 检查答案
+        function checkAnswer() {
+            if (examData.currentQuestion <= 0) return;
+            
+            const correctAction = correctAnswers[examData.currentQuestion];
+            let isCorrect = false;
+            
+            // 特殊检查逻辑
+            if (correctAction === "alternateLights") {
+                // 检查是否使用了远近光交替
+                isCorrect = lightsState.highBeam;
+            } else if (correctAction.includes("+")) {
+                // 需要多个操作的题目
+                const actions = correctAction.split("+");
+                isCorrect = actions.every(action => lightsState[action]);
+            } else if (correctAction === "resetLights") {
+                // 检查是否所有灯光都已关闭
+                isCorrect = true;
+                for (const light in lightsState) {
+                    if (lightsState[light]) {
+                        isCorrect = false;
+                        break;
+                    }
+                }
+            } else {
+                isCorrect = lightsState[correctAction];
+            }
+            
+            if (isCorrect) {
+                examData.score += 10; // 每题10分
+                examData.completed++;
+            } else {
+                examData.errors++;
+            }
+            
+            updateStats();
+        }
+        
+        // 结束考试
+        function endExam() {
+            examData.isExamActive = false;
+            clearTimeout(examData.currentTimeout);
+            
+            // 计算最终得分
+            const finalScore = Math.min(100, examData.score);
+            const passStatus = finalScore >= 90 ? "合格" : "不合格";
+            
+            // 语音播报成绩
+            const resultMessage = `考试结束！最终得分${finalScore}分，${passStatus}`;
+            actionText.innerHTML = `考试结束！<br>得分: <span style="color:${finalScore >= 90 ? '#2ecc71' : '#e74c3c'}">${finalScore}分</span> (${passStatus})`;
+            
+            // 语音播报
+            speakInstruction(resultMessage);
+            
+            // 更新统计数据
+            updateStats();
+        }
+        
+        // 重置考试
+        function resetExam() {
+            examData = {
+                score: 0,
+                completed: 0,
+                errors: 0,
+                totalQuestions: 10,
+                timeLeft: 300,
+                isExamActive: false,
+                currentQuestion: -1,
+                playCount: 3,
+                playTimes: 0,
+                currentTimeout: null
+            };
+            
+            for (const light in lightsState) {
+                lightsState[light] = false;
+            }
+            
+            updateLightsUI();
+            actionText.textContent = "请点击'开始考试'按钮";
+            updateStats();
+            updateTimerDisplay();
+            updateProgress();
+            
+            // 清除任何待处理的超时
+            clearTimeout(examData.currentTimeout);
+        }
+        
+        // 更新统计数据
+        function updateStats() {
+            scoreValue.textContent = examData.score;
+            completedValue.textContent = `${examData.completed}/${examData.totalQuestions}`;
+            errorsValue.textContent = examData.errors;
+            playCount.textContent = examData.playCount;
+        }
+        
+        // 更新计时器显示
+        function updateTimerDisplay() {
+            const minutes = Math.floor(examData.timeLeft / 60);
+            const seconds = examData.timeLeft % 60;
+            timer.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // 更新进度条
+        function updateProgress() {
+            const progress = (examData.currentQuestion / (examData.totalQuestions - 1)) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressBar.textContent = `${Math.round(progress)}% 已完成`;
+        }
+        
+        // 使用Web Speech API进行语音播报
+        function speakInstruction(text) {
+            if ('speechSynthesis' in window) {
+                // 停止当前任何语音
+                window.speechSynthesis.cancel();
+                
+                // 创建新的语音实例
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.9;
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+                
+                // 播放语音
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("您的浏览器不支持语音合成功能，请使用Chrome或Edge浏览器");
+            }
+        }
+        
+        // 初始更新
+        updateStats();
+        updateTimerDisplay();
+        updateProgress();
+    </script>
+</body>
+</html>
